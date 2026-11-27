@@ -1,0 +1,25 @@
+# Orquestador n8n: sube a SharePoint el archivo de Power BI que genera el asistente.
+# Se activa agregándolo a COMPOSE_FILE en el .env del servidor:
+#   COMPOSE_FILE=compose.yml:compose.server.yml:compose.n8n.yml
+# Editor: solo desde el servidor (túnel SSH: ssh -L 5678:localhost:5678 usuario@IP) -> http://localhost:5678
+services:
+  n8n:
+    image: n8nio/n8n:2.29.1
+    container_name: asistente-movilidad-n8n
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      GENERIC_TIMEZONE: America/Bogota
+      TZ: America/Bogota
+      N8N_EDITOR_BASE_URL: http://localhost:5678/
+      WEBHOOK_URL: http://localhost:5678/
+      N8N_RESTRICT_FILE_ACCESS_TO: /datos/powerbi
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+    volumes:
+      - ${CARPETA_POWERBI:-./datos/powerbi}:/datos/powerbi:ro
+      - n8n_datos:/home/node/.n8n
+
+volumes:
+  n8n_datos:

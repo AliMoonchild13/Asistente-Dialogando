@@ -1,0 +1,66 @@
+ORQUESTADOR n8n - ENVÍO DEL ARCHIVO DE POWER BI A SHAREPOINT
+==========================================================
+
+Qué hace: cada hora lee datos/powerbi/BD-MOVILIDAD POWER BI.xlsx (que genera el asistente)
+y lo sube al sitio de SharePoint de la oficina, biblioteca Documentos, carpeta "BASES DE DATOS",
+reemplazando el anterior.
+Se usa n8n por recomendación de la Dirección de Sistemas (no conectar Power BI a la base con una
+puerta de enlace) y porque, a diferencia de Zapier o Make, se instala en el mismo servidor: el archivo,
+que tiene nombres de participantes, no pasa por servicios de terceros.
+n8n solo puede LEER esa carpeta: no ve la base de datos, los Excel originales ni los informes.
+
+ANTES DE EMPEZAR (lo hace la Dirección de Sistemas)
+- Registro de la aplicación en Microsoft Entra ID (ver la solicitud enviada a Sistemas).
+- Le deben entregar: Id. de aplicación (cliente), Valor del secreto de cliente y la dirección
+  del sitio de SharePoint de la oficina (https://TU_DOMINIO.sharepoint.com/sites/NOMBRE_DEL_SITIO).
+- La cuenta que se conecte en el paso 4 debe ser miembro del sitio (grupo) de SharePoint de la oficina.
+
+1. COPIAR LOS ARCHIVOS AL SERVIDOR
+   Copiar compose.n8n.yml y la carpeta n8n/ a la carpeta del proyecto en el servidor.
+
+2. ACTIVAR n8n
+   En el .env del servidor, cambiar la línea COMPOSE_FILE por:
+     COMPOSE_FILE=compose.yml:compose.server.yml:compose.n8n.yml
+   Luego:
+     docker compose up -d --no-build n8n
+     docker compose ps            (asistente-movilidad-n8n debe aparecer "Up")
+
+3. ENTRAR AL EDITOR (desde su computador)
+     ssh -L 5678:localhost:5678 USUARIO@IP_DEL_SERVIDOR
+   Dejar esa ventana abierta y abrir en el navegador: http://localhost:5678
+   La primera vez pide crear la cuenta de administrador de n8n (guardar la clave).
+
+4. CREAR LA CREDENCIAL DE MICROSOFT
+   Credentials -> Add credential -> "Microsoft OAuth2 API".
+   - Copiar la "OAuth Redirect URL" que muestra n8n y confirmar que es
+     http://localhost:5678/rest/oauth2-credential/callback (la misma que registró Sistemas).
+   - Client ID: el Id. de aplicación.  Client Secret: el valor del secreto.
+   - Scope: openid offline_access Files.ReadWrite.All Sites.Read.All
+   - "Connect my account" e iniciar sesión con la CUENTA DE LA OFICINA (no una personal).
+
+5. IMPORTAR EL FLUJO
+   Workflows -> Import from File -> n8n/flujo_powerbi_sharepoint.json
+   - Cada nodo trae una nota con lo que hay que completar (se ve debajo del nodo).
+   - Nodo "Obtener sitio de SharePoint": en la URL, cambiar TU_DOMINIO y NOMBRE_DEL_SITIO por los
+     de la dirección del sitio. Se copian del navegador, de la parte hasta /sites/...:
+       https://TU_DOMINIO.sharepoint.com/sites/NOMBRE_DEL_SITIO/Documentos%20compartidos/...
+   - Nodo "Subir a SharePoint (reemplaza)": deja el archivo en Documentos > BASES DE DATOS.
+     Si la carpeta tiene otro nombre, cambiarlo en su URL (los espacios se escriben %20).
+   - En "Obtener sitio de SharePoint" y en "Subir a SharePoint (reemplaza)", elegir la credencial del paso 4.
+
+6. PROBAR Y ACTIVAR
+   - "Execute workflow": los tres nodos deben quedar en verde.
+   - Revisar en SharePoint, en Documentos > BASES DE DATOS, que aparezca BD-MOVILIDAD POWER BI.xlsx
+     con la fecha de hoy.
+   - Ejecutarlo una segunda vez y comprobar que NO se crea una copia (debe reemplazarlo).
+   - Activar el flujo (interruptor "Active"). Desde ahí corre cada hora.
+
+7. POWER BI
+   El tablero publicado lee el archivo de SharePoint (Web.Contents) con actualización
+   programada, sin puerta de enlace. Programar la actualización después de la hora en punto.
+
+MANTENIMIENTO
+- El secreto de cliente vence (12 o 24 meses). Antes de esa fecha, Sistemas crea uno nuevo y
+  se reemplaza en la credencial de n8n.
+- Si falla una ejecución, aparece en "Executions" con el motivo.
+- Copia de seguridad de n8n: el volumen n8n_datos (contiene el flujo y las credenciales cifradas).

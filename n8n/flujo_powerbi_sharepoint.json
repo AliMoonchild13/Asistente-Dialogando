@@ -1,0 +1,123 @@
+{
+  "name": "Power BI - subir BD-MOVILIDAD POWER BI.xlsx a SharePoint",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "0f1c2a10-0001-4a00-9000-000000000001",
+      "name": "Cada hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/sites/TU_DOMINIO.sharepoint.com:/sites/NOMBRE_DEL_SITIO",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {}
+      },
+      "id": "0f1c2a10-0004-4a00-9000-000000000004",
+      "name": "Obtener sitio de SharePoint",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "notes": "COMPLETAR (Sistemas): en la URL, reemplazar TU_DOMINIO y NOMBRE_DEL_SITIO por los del sitio de SharePoint de la oficina. Se toman de la dirección del sitio en el navegador: https://TU_DOMINIO.sharepoint.com/sites/NOMBRE_DEL_SITIO/... Ejemplo de resultado: https://graph.microsoft.com/v1.0/sites/universidad.sharepoint.com:/sites/MiSitio . Credencial: Microsoft OAuth2 API (paso 4 del LEEME_n8n.txt).",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "/datos/powerbi/BD-MOVILIDAD POWER BI.xlsx",
+        "options": {}
+      },
+      "id": "0f1c2a10-0002-4a00-9000-000000000002",
+      "name": "Leer archivo de Power BI",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "notes": "Lee el archivo que genera el asistente. No cambiar: la ruta es la de dentro del contenedor de n8n.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://graph.microsoft.com/v1.0/sites/{{ $('Obtener sitio de SharePoint').item.json.id }}/drive/root:/BASES%20DE%20DATOS/BD-MOVILIDAD%20POWER%20BI.xlsx:/content",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "id": "0f1c2a10-0003-4a00-9000-000000000003",
+      "name": "Subir a SharePoint (reemplaza)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        0
+      ],
+      "notes": "Sube el archivo a la biblioteca Documentos del sitio, carpeta BASES DE DATOS, y reemplaza el anterior. Si la carpeta tiene otro nombre, cambiarlo en la URL (los espacios se escriben %20). No cambiar el resto de la URL. Credencial: la misma Microsoft OAuth2 API.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Cada hora": {
+      "main": [
+        [
+          {
+            "node": "Obtener sitio de SharePoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener sitio de SharePoint": {
+      "main": [
+        [
+          {
+            "node": "Leer archivo de Power BI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer archivo de Power BI": {
+      "main": [
+        [
+          {
+            "node": "Subir a SharePoint (reemplaza)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota"
+  },
+  "active": false
+}

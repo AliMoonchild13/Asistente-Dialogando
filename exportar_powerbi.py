@@ -2,7 +2,7 @@
 Exporta los datos limpios de movilidad para Power BI.
 
 Se ejecuta solo después de cada actualización del Excel (y al arrancar, si el archivo no existe).
-Genera  movilidad_powerbi.xlsx  en CARPETA_POWERBI (ver .env), con dos hojas:
+Genera  BD-MOVILIDAD POWER BI.xlsx  en CARPETA_POWERBI (ver .env), con dos hojas:
   movilidad   una fila por movilidad, desde la vista v_movilidad, con el nombre de la persona
               pero SIN número ni tipo de documento
   info        fecha de la última actualización y número de registros
@@ -21,7 +21,7 @@ import psycopg2
 
 import config
 
-ARCHIVO = Path(config.CARPETA_POWERBI) / "movilidad_powerbi.xlsx"
+ARCHIVO = Path(config.CARPETA_POWERBI) / "BD-MOVILIDAD POWER BI.xlsx"
 
 # Columnas de v_movilidad que se exportan. Van los nombres (la oficina los usa en sus informes), pero NO
 # el número ni el tipo de documento. El archivo tiene datos personales: compartirlo solo con la oficina.
