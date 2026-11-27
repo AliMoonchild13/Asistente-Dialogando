@@ -1,7 +1,7 @@
 ORQUESTADOR n8n - ENVÍO DEL ARCHIVO DE POWER BI A SHAREPOINT
 ==========================================================
 
-Qué hace: cada hora lee datos/powerbi/BD-MOVILIDAD POWER BI.xlsx (que genera el asistente)
+Qué hace: cada hora lee datos/powerbi/movilidad_powerbi.xlsx (que genera el asistente)
 y lo sube al sitio de SharePoint de la oficina, biblioteca Documentos, carpeta "BASES DE DATOS",
 reemplazando el anterior.
 Se usa n8n por recomendación de la Dirección de Sistemas (no conectar Power BI a la base con una
@@ -50,7 +50,7 @@ ANTES DE EMPEZAR (lo hace la Dirección de Sistemas)
 
 6. PROBAR Y ACTIVAR
    - "Execute workflow": los tres nodos deben quedar en verde.
-   - Revisar en SharePoint, en Documentos > BASES DE DATOS, que aparezca BD-MOVILIDAD POWER BI.xlsx
+   - Revisar en SharePoint, en Documentos > BASES DE DATOS, que aparezca movilidad_powerbi.xlsx
      con la fecha de hoy.
    - Ejecutarlo una segunda vez y comprobar que NO se crea una copia (debe reemplazarlo).
    - Activar el flujo (interruptor "Active"). Desde ahí corre cada hora.

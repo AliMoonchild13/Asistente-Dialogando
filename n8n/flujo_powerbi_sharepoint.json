@@ -1,5 +1,5 @@
 {
-  "name": "Power BI - subir BD-MOVILIDAD POWER BI.xlsx a SharePoint",
+  "name": "Power BI - subir movilidad_powerbi.xlsx a SharePoint",
   "nodes": [
     {
       "parameters": {
@@ -43,7 +43,7 @@
     {
       "parameters": {
         "operation": "read",
-        "fileSelector": "/datos/powerbi/BD-MOVILIDAD POWER BI.xlsx",
+        "fileSelector": "/datos/powerbi/movilidad_powerbi.xlsx",
         "options": {}
       },
       "id": "0f1c2a10-0002-4a00-9000-000000000002",
@@ -60,7 +60,7 @@
     {
       "parameters": {
         "method": "PUT",
-        "url": "=https://graph.microsoft.com/v1.0/sites/{{ $('Obtener sitio de SharePoint').item.json.id }}/drive/root:/BASES%20DE%20DATOS/BD-MOVILIDAD%20POWER%20BI.xlsx:/content",
+        "url": "=https://graph.microsoft.com/v1.0/sites/{{ $('Obtener sitio de SharePoint').item.json.id }}/drive/root:/BASES%20DE%20DATOS/movilidad_powerbi.xlsx:/content",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "microsoftOAuth2Api",
         "sendBody": true,

@@ -22,7 +22,7 @@ Carpetas de datos (dentro de esta carpeta, o las de OneDrive si se configuran):
   datos\informes     Informes finales en PDF (se permiten subcarpetas).
   datos\salida       Registro de actualizaciones, reporte de limpieza y opiniones.
   datos\respaldos    Copias de seguridad automáticas de la base.
-  datos\powerbi      Datos limpios para Power BI (BD-MOVILIDAD POWER BI.xlsx, sin documentos).
+  datos\powerbi      Datos limpios para Power BI (movilidad_powerbi.xlsx, sin documentos).
 
 
 1. REQUISITOS DEL EQUIPO
@@ -209,14 +209,14 @@ del bloque "deploy" del servicio ollama en compose.yml y ejecutar
 10. POWER BI
 ----------------------------------------------------------------------
 Después de cada actualización del Excel, el asistente genera el archivo
-    datos\powerbi\BD-MOVILIDAD POWER BI.xlsx
+    datos\powerbi\movilidad_powerbi.xlsx
 con los datos ya limpios: una fila por movilidad, con el nombre de la persona
 pero SIN número ni tipo de documento. Como tiene nombres, la carpeta solo debe
 ser accesible para la Oficina Dialogando con el Mundo.
 Hoja "movilidad": los datos. Hoja "info": fecha de actualización y registros.
 
 Conectar el informe de Power BI (una sola vez):
-  - Informe nuevo: Obtener datos > Excel > BD-MOVILIDAD POWER BI.xlsx > hoja "movilidad".
+  - Informe nuevo: Obtener datos > Excel > movilidad_powerbi.xlsx > hoja "movilidad".
   - Informe existente que leía el Excel original: Transformar datos >
     Configuración de origen de datos > Cambiar origen, y elegir este archivo.
     Si los nombres de las columnas cambiaron, ajustar los pasos de la consulta.
